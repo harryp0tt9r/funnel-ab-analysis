@@ -1,0 +1,21 @@
+name: funnel-ab-analysis
+services:
+  db:
+    image: postgres:17-alpine
+    network_mode: none
+    environment:
+      POSTGRES_USER: analyst
+      POSTGRES_DB: funnel
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - .:/project:ro
+    working_dir: /project
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analyst -d funnel"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
