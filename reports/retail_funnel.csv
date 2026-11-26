@@ -1,0 +1,4 @@
+step_order,step,reached,previous,step_conversion,step_dropoff,visit_conversion
+1,view,1345063,,,,1.00000000
+2,addtocart,28811,1345063,0.02141981,0.97858019,0.02141981
+3,transaction,9051,28811,0.31415085,0.68584915,0.00672905

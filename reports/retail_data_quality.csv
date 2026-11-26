@@ -1,0 +1,14 @@
+metric,value
+addtocart_events,68966
+clean_events,2755641
+eligible_view_pairs,2042310
+exact_duplicate_events,460
+excluded_view_pairs,89817
+first_event_utc,2015-05-03T03:00:04.384Z
+invalid_events,0
+last_event_utc,2015-09-18T02:59:47.788Z
+raw_events,2756101
+transaction_events,22457
+unique_visitors,1407580
+view_events,2664218
+view_pairs,2132127
