@@ -17,6 +17,13 @@ funnel: load
 	$(PSQL) -f sql/03_funnel.sql
 	$(PSQL) -q -c "\\copy (SELECT * FROM funnel_metrics ORDER BY segment_type, segment, step_order) TO STDOUT WITH CSV HEADER" > build/funnel.csv
 
+.PHONY: ab
+ab: funnel
+	$(PSQL) -f sql/04_experiment.sql
+	$(PSQL) -q -c "\\copy (SELECT * FROM experiment_participants ORDER BY visitor_id) TO STDOUT WITH CSV HEADER" > build/participants.csv
+	$(PSQL) -q -c "\\copy (SELECT * FROM experiment_sql_check ORDER BY variant) TO STDOUT WITH CSV HEADER" > build/ab_sql.csv
+	uv run --locked python scripts/run_notebook.py
+
 .PHONY: retail-funnel
 retail-funnel:
 	@test -r "$(RETAIL_EVENTS)" || { echo "Не найден events.csv Retailrocket. Укажи RETAIL_EVENTS=/путь/events.csv." >&2; exit 1; }
