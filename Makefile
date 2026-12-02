@@ -1,4 +1,4 @@
-PYTHON ?= python3
+PYTHON ?= uv run --locked python
 PSQL = docker compose exec -T db psql -X -U analyst -d funnel -v ON_ERROR_STOP=1
 RETAIL_EVENTS ?= data/raw/retailrocket/events.csv
 
@@ -22,7 +22,12 @@ ab: funnel
 	$(PSQL) -f sql/04_experiment.sql
 	$(PSQL) -q -c "\\copy (SELECT * FROM experiment_participants ORDER BY visitor_id) TO STDOUT WITH CSV HEADER" > build/participants.csv
 	$(PSQL) -q -c "\\copy (SELECT * FROM experiment_sql_check ORDER BY variant) TO STDOUT WITH CSV HEADER" > build/ab_sql.csv
-	uv run --locked python scripts/run_notebook.py
+	$(PYTHON) scripts/run_notebook.py
+
+.DEFAULT_GOAL := all
+.PHONY: all
+all: ab
+	$(PYTHON) scripts/verify_results.py
 
 .PHONY: retail-funnel
 retail-funnel:
