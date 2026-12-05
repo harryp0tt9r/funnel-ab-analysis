@@ -1,0 +1,37 @@
+table 'Эксперимент'
+
+	column 'Вариант'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: variant
+
+	column 'Полное окно'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: eligible
+		formatString: #,0
+
+	column 'Регистрации'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: registered
+		formatString: #,0
+
+	measure 'Семидневная конверсия' = DIVIDE(SUM('Эксперимент'[Регистрации]), SUM('Эксперимент'[Полное окно]))
+		formatString: 0.00%
+
+	measure 'Участники A/B' = SUM('Эксперимент'[Полное окно])
+		formatString: #,0
+
+	measure 'Регистрации за 7 дней' = SUM('Эксперимент'[Регистрации])
+		formatString: #,0
+
+	partition 'Эксперимент' = m
+		mode: import
+		source =
+			#table(
+				type table [variant = text, eligible = Int64.Type, registered = Int64.Type],
+				{
+					{"A · Исходная", 4249, 1766},
+					{"B · Упрощённая", 4424, 2183}
+				})

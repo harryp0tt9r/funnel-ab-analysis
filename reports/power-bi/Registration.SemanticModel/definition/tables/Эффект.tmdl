@@ -1,0 +1,31 @@
+table 'Эффект'
+
+	column 'Разница'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: difference_pp
+		formatString: +0.00" п. п.";-0.00" п. п.";0.00" п. п."
+
+	column 'Нижняя граница'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ci95_low_pp
+
+	column 'Верхняя граница'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ci95_high_pp
+
+	measure 'Эффект B − A' = MAX('Эффект'[Разница])
+		formatString: +0.00" п. п.";-0.00" п. п.";0.00" п. п."
+
+	measure '95% ДИ, п. п.' = FORMAT(MAX('Эффект'[Нижняя граница]), "0.00") & " … " & FORMAT(MAX('Эффект'[Верхняя граница]), "0.00")
+
+	partition 'Эффект' = m
+		mode: import
+		source =
+			#table(
+				type table [difference_pp = number, ci95_low_pp = number, ci95_high_pp = number],
+				{
+					{7.78176399, 5.68809758, 9.86542315}
+				})

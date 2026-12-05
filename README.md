@@ -2,7 +2,9 @@
 
 Где интернет-магазин теряет больше всего посетителей между просмотром товара и покупкой? Воронка рассчитана по 2 756 101 обезличенному событию реального магазина из Retailrocket. Отдельная часть проекта показывает, как посчитать эффект A/B-теста формы регистрации на синтетических данных. У этих двух частей разные данные, аудитория и метрики.
 
-[Воронка CSV](reports/retail_funnel.csv) · [Качество исходных данных](reports/retail_data_quality.csv) · [Ноутбук A/B](notebooks/registration_ab.ipynb)
+![Превью Power BI с реальной воронкой покупок и отдельной симуляцией A/B-теста](reports/power-bi/preview.png)
+
+[Воронка CSV](reports/retail_funnel.csv) · [Качество исходных данных](reports/retail_data_quality.csv) · [Ноутбук A/B](notebooks/registration_ab.ipynb) · [Проект Power BI](reports/power-bi)
 
 ## Воронка покупок
 
@@ -54,6 +56,12 @@ make all
 ```
 
 `make retail-funnel` загружает реальные события, строит воронку и сверяет итог с независимым расчётом. Можно передать путь явно через `make retail-funnel RETAIL_EVENTS=/путь/events.csv`. `make all` воспроизводит синтетическую часть и запускает ноутбук. Выгрузки обеих частей сохраняются в `build/`. После работы останови PostgreSQL командой `docker compose down`.
+
+## Power BI
+
+Для просмотра на macOS достаточно [превью в GitHub](reports/power-bi/preview.png). Для редактирования открой [Registration.pbip](reports/power-bi/Registration.pbip) в Power BI Desktop для Windows и нажми **Обновить**. Модель содержит рассчитанные агрегаты, подключение к PostgreSQL для просмотра не требуется. Для интерактивного просмотра в браузере нужно опубликовать отчёт в Power BI Service и войти с рабочей или учебной учётной записью. [Требования Power BI Desktop](https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop) · [Вход в Power BI Service](https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-sign-in)
+
+После обоих расчётов пересобери снимок модели командой `python3 scripts/build_powerbi_snapshot.py --source build`. Если пересчитана только воронка, используй `python3 scripts/build_powerbi_snapshot.py --funnel-source build`. Превью в README — статическая визуализация по опубликованным выгрузкам.
 
 ## Лицензия
 

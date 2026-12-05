@@ -1,0 +1,62 @@
+table 'Воронка'
+
+	column 'Шаг'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: stage
+		sortByColumn: 'Порядок'
+
+	column 'Порядок'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: step_order
+
+	column 'Посетители'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: reached
+		formatString: #,0
+
+	column 'Конверсия от предыдущего шага'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: step_conversion
+		formatString: 0.00%
+
+	column 'Сквозная конверсия'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: visit_conversion
+		formatString: 0.00%
+
+	measure 'Дошли до этапа' = MAX('Воронка'[Посетители])
+		formatString: #,0
+
+	measure 'Конверсия от предыдущего' = MAX('Воронка'[Конверсия от предыдущего шага])
+		formatString: 0.00%
+
+	measure 'Конверсия от просмотра' = MAX('Воронка'[Сквозная конверсия])
+		formatString: 0.00%
+
+	measure 'Посмотрели товар' = CALCULATE(MAX('Воронка'[Посетители]), FILTER(ALL('Воронка'), 'Воронка'[Порядок] = 1))
+		formatString: #,0
+
+	measure 'Просмотр → корзина' = CALCULATE(MAX('Воронка'[Сквозная конверсия]), FILTER(ALL('Воронка'), 'Воронка'[Порядок] = 2))
+		formatString: 0.00%
+
+	measure 'Корзина → покупка' = CALCULATE(MAX('Воронка'[Конверсия от предыдущего шага]), FILTER(ALL('Воронка'), 'Воронка'[Порядок] = 3))
+		formatString: 0.00%
+
+	measure 'Просмотр → покупка' = CALCULATE(MAX('Воронка'[Сквозная конверсия]), FILTER(ALL('Воронка'), 'Воронка'[Порядок] = 3))
+		formatString: 0.00%
+
+	partition 'Воронка' = m
+		mode: import
+		source =
+			#table(
+				type table [stage = text, step_order = Int64.Type, reached = Int64.Type, step_conversion = number, visit_conversion = number],
+				{
+					{"Просмотр товара", 1, 1345063, null, 1.00000000},
+					{"Добавление в корзину", 2, 28811, 0.02141981, 0.02141981},
+					{"Покупка", 3, 9051, 0.31415085, 0.00672905}
+				})

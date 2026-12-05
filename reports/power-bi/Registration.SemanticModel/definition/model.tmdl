@@ -1,0 +1,13 @@
+model Model
+	culture: ru-RU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: ru-RU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Воронка","Эксперимент","Эффект"]
+
+ref table 'Воронка'
+ref table 'Эксперимент'
+ref table 'Эффект'
